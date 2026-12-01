@@ -28,6 +28,8 @@ ICONS = _ICON_DATA["icons"]
 EVENODD = set(_ICON_DATA.get("evenodd", []))
 # icons whose official mark is a stroked line, not a filled shape: slug -> width
 STROKED = _ICON_DATA.get("stroke", {})
+# brands whose official mark is plain black on light and white on dark: slug -> (light, dark)
+THEMED = {"openai": ("000000", "ffffff")}
 # icons drawn with a gradient instead of a flat brand colour (official Codex mark)
 GRADIENTS = {
     "codex": '<linearGradient id="g-codex" x1="0" y1="0" x2="0" y2="1">'
@@ -128,7 +130,7 @@ STACK = [
         ("OWASP", "owasp", "30363D"),
     ]),
     ("AI / LLM", [
-        ("Claude", "claude", "D97757"), ("ChatGPT", "openai", "74AA9C"),
+        ("Claude", "claude", "D97757"), ("ChatGPT", "openai", "000000"),
         ("Hugging Face", "huggingface", "FFD21E"), ("Ollama", "ollama", "30363D"),
         ("LM Studio", "lmstudio", "5C33F6"), ("vLLM", "vllm", "30A2FF"), ("MCP", "modelcontextprotocol", "30363D"),
         ("WebGPU", "webgpu", "005A9C"),
@@ -145,8 +147,8 @@ STACK = [
     ]),
     ("Tools", [
         ("GitHub Actions", "githubactions", "2088FF"), ("Claude Code", "claudecode", "D97757"),
-        ("Codex", "codex", "412991"), ("Grok Build", "cursor", "30363D"), ("Paseo", "paseo", "30363D"),
-        ("Xcode", "xcode", "147EFB"),
+        ("Codex", "codex", "412991"), ("Grok Build", "cursor", "30363D"),
+        ("Paseo", "paseo", "30363D"), ("Orca", "orca", "30363D"), ("Xcode", "xcode", "147EFB"),
     ]),
 ]
 
@@ -205,7 +207,10 @@ def theme_css():
         for _, items in STACK:
             for _, slug, col in items:
                 if slug and slug not in GRADIENTS:
-                    values[f"icon-{slug}"] = lift(col) if theme == "dark" else "#" + col.lower()
+                    if slug in THEMED:
+                        values[f"icon-{slug}"] = "#" + THEMED[slug][theme == "dark"]
+                    else:
+                        values[f"icon-{slug}"] = lift(col) if theme == "dark" else "#" + col.lower()
         rules[theme] = ":root{" + ";".join(f"--{key}:{value}" for key, value in values.items()) + "}"
     return rules["light"] + "@media (prefers-color-scheme:dark){" + rules["dark"] + "}"
 
