@@ -26,6 +26,8 @@ OUT = ROOT / "assets" / "profile" / "hero.svg"
 _ICON_DATA = json.loads((Path(__file__).parent / "stack_icons.json").read_text())
 ICONS = _ICON_DATA["icons"]
 EVENODD = set(_ICON_DATA.get("evenodd", []))
+# icons whose official mark is a stroked line, not a filled shape: slug -> width
+STROKED = _ICON_DATA.get("stroke", {})
 # icons drawn with a gradient instead of a flat brand colour (official Codex mark)
 GRADIENTS = {
     "codex": '<linearGradient id="g-codex" x1="0" y1="0" x2="0" y2="1">'
@@ -143,7 +145,7 @@ STACK = [
     ]),
     ("Tools", [
         ("GitHub Actions", "githubactions", "2088FF"), ("Claude Code", "claudecode", "D97757"),
-        ("Codex", "codex", "412991"), ("Grok Build", "cursor", "30363D"),
+        ("Codex", "codex", "412991"), ("Grok Build", "cursor", "30363D"), ("Paseo", "paseo", "30363D"),
         ("Xcode", "xcode", "147EFB"),
     ]),
 ]
@@ -266,7 +268,10 @@ def stack_block(x0, y0, right, delay0, lh=21.0, gap=7.0):
             if slug:
                 icon = (f'<path transform="translate({x:.1f} {y - 10:.1f}) scale({11 / 24:.4f})" '
                         + ('fill-rule="evenodd" ' if slug in EVENODD else "")
-                        + f'fill="{"url(#g-" + slug + ")" if slug in GRADIENTS else c}" d="{ICONS[slug]}"/>')
+                        + (f'fill="none" stroke="{c}" stroke-width="{STROKED[slug]}" stroke-linecap="round" stroke-linejoin="round" '
+                           if slug in STROKED else
+                           f'fill="{"url(#g-" + slug + ")" if slug in GRADIENTS else c}" ')
+                        + f'd="{ICONS[slug]}"/>')
             else:
                 icon = f'<rect x="{x + 1.5:.1f}" y="{y - 8.5:.1f}" width="8" height="8" rx="2" fill="{c}"/>'
             line_items.append(icon + f'<text x="{x + 15:.1f}" y="{y:.1f}" font-size="{fs}" fill="{BODY}">{esc(name)}</text>')
