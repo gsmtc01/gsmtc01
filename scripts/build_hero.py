@@ -143,7 +143,7 @@ STACK = [
     ]),
     ("Tools", [
         ("GitHub Actions", "githubactions", "2088FF"), ("Claude Code", "claudecode", "D97757"),
-        ("Codex", "codex", "412991"), ("Cursor", "cursor", "30363D"),
+        ("Codex", "codex", "412991"), ("Grok Build", "cursor", "30363D"),
         ("Xcode", "xcode", "147EFB"),
     ]),
 ]
@@ -391,12 +391,12 @@ def build(font_medium, font_bold):
     label_w = len(HANDLE) * 13 * ADV + 14
     svg = (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(aria)}">'
-        f"<title>{HANDLE}</title><defs><clipPath id=\"win\"><rect x=\"5\" y=\"0\" width=\"836\" height=\"{H - 4}\" rx=\"12\"/></clipPath>" + "".join(GRADIENTS.values()) + traffic_defs() + "</defs>"
+        f"<title>{HANDLE}</title><defs><clipPath id=\"win\"><rect x=\"5\" y=\".5\" width=\"836\" height=\"{H - 4.5}\" rx=\"12\"/></clipPath>" + "".join(GRADIENTS.values()) + traffic_defs() + "</defs>"
         f"<style>{css}</style>"
-        f'<rect x="5" y="0" width="836" height="{H - 4}" rx="12" fill="{BG}" stroke="{LINE}"/>'
+        f'<rect x="5" y=".5" width="836" height="{H - 4.5}" rx="12" fill="{BG}"/>'
         f'<g clip-path="url(#win)">'
         # title bar
-        f'<g class="fd"><path d="M5 12a12 12 0 0 1 12-12h812a12 12 0 0 1 12 12v18H5z" fill="{BAR}"/>'
+        f'<g class="fd"><path d="M5 12.5a12 12 0 0 1 12-12h812a12 12 0 0 1 12 12v17.5H5z" fill="{BAR}"/>'
         + traffic_lights() + "</g>"
         + glow
         # panel
@@ -415,7 +415,11 @@ def build(font_medium, font_bold):
         f'<text x="38" y="{py}" font-size="13.5" fill="{ACCENT}">&gt;</text>{type_svg}</g>'
         f'<g class="in" style="animation-delay:{d_end + 0.2:.2f}s"><text x="38" y="{H - 14}" font-size="12" fill="{DIM}">? for shortcuts</text>'
         f'<text x="808" y="{H - 14}" font-size="12" fill="{DIM}" text-anchor="end">github.com/{HANDLE}</text></g>'
-        "</g></svg>"
+        "</g>"
+        # window edge drawn last, as macOS does, so it runs unbroken over the
+        # title bar; y=.5 keeps the top half of the stroke inside the viewport
+        f'<rect x="5" y=".5" width="836" height="{H - 4.5}" rx="12" fill="none" stroke="{LINE}"/>'
+        "</svg>"
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(svg)
