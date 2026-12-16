@@ -28,6 +28,8 @@ ICONS = _ICON_DATA["icons"]
 EVENODD = set(_ICON_DATA.get("evenodd", []))
 # icons whose official mark is a stroked line, not a filled shape: slug -> width
 STROKED = _ICON_DATA.get("stroke", {})
+# full-colour official marks kept whole (raster or multi-layer SVG) in a 24 box: slug -> markup
+ART = _ICON_DATA.get("art", {})
 # brands whose official mark is plain black on light and white on dark: slug -> (light, dark)
 THEMED = {"openai": ("000000", "ffffff")}
 # icons drawn with a gradient instead of a flat brand colour (official Codex mark)
@@ -131,6 +133,7 @@ STACK = [
     ]),
     ("AI / LLM", [
         ("Claude", "claude", "D97757"), ("ChatGPT", "openai", "000000"),
+        ("Gemini", "googlegemini", "8E75B2"),
         ("Hugging Face", "huggingface", "FFD21E"), ("Ollama", "ollama", "30363D"),
         ("LM Studio", "lmstudio", "5C33F6"), ("vLLM", "vllm", "30A2FF"), ("MCP", "modelcontextprotocol", "30363D"),
         ("WebGPU", "webgpu", "005A9C"),
@@ -147,7 +150,8 @@ STACK = [
     ]),
     ("Tools", [
         ("GitHub Actions", "githubactions", "2088FF"), ("Claude Code", "claudecode", "D97757"),
-        ("Codex", "codex", "412991"), ("Grok Build", "cursor", "30363D"),
+        ("Codex", "codex", "412991"), ("Antigravity", "antigravity", "3186FF"),
+        ("Grok Build", "cursor", "30363D"),
         ("Paseo", "paseo", "30363D"), ("Orca", "orca", "30363D"), ("Xcode", "xcode", "147EFB"),
     ]),
 ]
@@ -206,7 +210,7 @@ def theme_css():
         values = dict(palette)
         for _, items in STACK:
             for _, slug, col in items:
-                if slug and slug not in GRADIENTS:
+                if slug and slug not in GRADIENTS and slug not in ART:
                     if slug in THEMED:
                         values[f"icon-{slug}"] = "#" + THEMED[slug][theme == "dark"]
                     else:
@@ -270,7 +274,9 @@ def stack_block(x0, y0, right, delay0, lh=21.0, gap=7.0):
                 line_items, x, y = [], x0 + label_w, y + lh
                 nrows += 1
             c = f"var(--icon-{slug})" if slug else "#" + col.lower()
-            if slug:
+            if slug in ART:
+                icon = f'<g transform="translate({x:.1f} {y - 10:.1f}) scale({11 / 24:.4f})">{ART[slug]}</g>'
+            elif slug:
                 icon = (f'<path transform="translate({x:.1f} {y - 10:.1f}) scale({11 / 24:.4f})" '
                         + ('fill-rule="evenodd" ' if slug in EVENODD else "")
                         + (f'fill="none" stroke="{c}" stroke-width="{STROKED[slug]}" stroke-linecap="round" stroke-linejoin="round" '
